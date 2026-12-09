@@ -3,6 +3,7 @@ import '../models/user.dart';
 import '../models/book.dart';
 import '../services/book_service.dart';
 import '../theme/app_theme.dart';
+import 'catalogue_page.dart';
 
 class HomePage extends StatefulWidget {
   final User user;
@@ -78,6 +79,11 @@ class _HomePageState extends State<HomePage> {
       setState(() {
         _books = books;
         _isLoading = false;
+
+        if (_selectedCategory != 'Toutes' &&
+            !_categories.contains(_selectedCategory)) {
+          _selectedCategory = 'Toutes';
+        }
       });
     } catch (error) {
       if (!mounted) return;
@@ -91,8 +97,38 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Future<void> _navigateTo(int index) async {
+    switch (index) {
+      case 0:
+        return;
+
+      case 1:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const CataloguePage(),
+          ),
+        );
+
+        if (!mounted) return;
+
+        await _loadBooks();
+        break;
+
+      default:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${_menuItems[index]} : bientôt disponible',
+            ),
+          ),
+        );
+    }
+  }
+
   List<String> get _categories {
-    final categories = _books.map((book) => book.category).toSet();
+    final categories =
+        _books.map((book) => book.category).toSet();
 
     return [
       ..._categoryOrder.where(categories.contains),
@@ -195,7 +231,9 @@ class _HomePageState extends State<HomePage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         tileColor: selected
-                            ? AppTheme.secondary.withValues(alpha: 0.12)
+                            ? AppTheme.secondary.withValues(
+                                alpha: 0.12,
+                              )
                             : Colors.transparent,
                         leading: Icon(
                           _menuIcons[index],
@@ -219,15 +257,7 @@ class _HomePageState extends State<HomePage> {
                             Navigator.pop(context);
                           }
 
-                          if (index != 0) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  '${_menuItems[index]} : bientôt disponible',
-                                ),
-                              ),
-                            );
-                          }
+                          _navigateTo(index);
                         },
                       ),
                     );
@@ -412,6 +442,14 @@ class _HomePageState extends State<HomePage> {
                 'Titres disponibles',
               ),
             ],
+          ),
+
+          const SizedBox(height: 22),
+
+          ElevatedButton.icon(
+            onPressed: () => _navigateTo(1),
+            icon: const Icon(Icons.auto_stories_rounded),
+            label: const Text('Explorer le catalogue'),
           ),
 
           const SizedBox(height: 22),
