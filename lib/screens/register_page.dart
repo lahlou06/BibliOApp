@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../services/auth_service.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -18,6 +19,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -28,13 +30,53 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  void _register() {
-    if (_formKey.currentState!.validate()) {
+  Future<void> _register() async {
+    if (_isLoading || !_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await AuthService.instance.register(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Formulaire valide'),
+          content: Text('Votre compte a été créé avec succès'),
+          backgroundColor: Colors.green,
         ),
       );
+
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+
+      final message = error.toString();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            message.startsWith('Exception: ')
+                ? message.substring(11)
+                : 'Impossible de créer le compte',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -118,6 +160,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     TextFormField(
                       controller: _nameController,
+                      enabled: !_isLoading,
                       decoration: const InputDecoration(
                         labelText: 'Nom et prénom',
                         prefixIcon: Icon(Icons.person_outline),
@@ -134,6 +177,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     TextFormField(
                       controller: _emailController,
+                      enabled: !_isLoading,
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Adresse courriel',
@@ -157,6 +201,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     TextFormField(
                       controller: _passwordController,
+                      enabled: !_isLoading,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
                         labelText: 'Mot de passe',
@@ -191,6 +236,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     TextFormField(
                       controller: _confirmController,
+                      enabled: !_isLoading,
                       obscureText: _obscureConfirm,
                       decoration: InputDecoration(
                         labelText: 'Confirmer le mot de passe',
@@ -227,14 +273,23 @@ class _RegisterPageState extends State<RegisterPage> {
                       width: double.infinity,
                       height: 55,
                       child: ElevatedButton(
-                        onPressed: _register,
-                        child: const Text(
-                          'Créer mon compte',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        onPressed: _isLoading ? null : _register,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 25,
+                                height: 25,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                  color: AppTheme.secondary,
+                                ),
+                              )
+                            : const Text(
+                                'Créer mon compte',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
 
@@ -246,9 +301,11 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
 
                     TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              Navigator.pop(context);
+                            },
                       child: const Text(
                         'Se connecter',
                         style: TextStyle(
