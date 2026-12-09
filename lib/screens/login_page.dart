@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -31,6 +32,15 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
     }
+  }
+
+  void _openRegisterPage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const RegisterPage(),
+      ),
+    );
   }
 
   @override
@@ -198,15 +208,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
 
                     TextButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Inscription bientôt disponible',
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: _openRegisterPage,
                       child: const Text(
                         'Créer un compte',
                         style: TextStyle(
