@@ -10,10 +10,7 @@ class BookService {
   Future<List<Book>> getAllBooks() async {
     final db = await DatabaseHelper.instance.database;
 
-    final result = await db.query(
-      'books',
-      orderBy: 'id ASC',
-    );
+    final result = await db.query('books', orderBy: 'id ASC');
 
     return result.map((map) => Book.fromMap(map)).toList();
   }
@@ -69,11 +66,7 @@ class BookService {
   Future<int> deleteBook(int id) async {
     final db = await DatabaseHelper.instance.database;
 
-    return await db.delete(
-      'books',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('books', where: 'id = ?', whereArgs: [id]);
   }
 
   // Rechercher par titre, auteur ou catégorie
@@ -127,9 +120,7 @@ class BookService {
   Future<int> getBookCount() async {
     final db = await DatabaseHelper.instance.database;
 
-    final result = await db.rawQuery(
-      'SELECT COUNT(*) AS total FROM books',
-    );
+    final result = await db.rawQuery('SELECT COUNT(*) AS total FROM books');
 
     return result.first['total'] as int;
   }

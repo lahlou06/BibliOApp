@@ -5,6 +5,7 @@ import 'package:cryptography/cryptography.dart';
 
 import '../database/database_helper.dart';
 import '../models/user.dart';
+import 'session_service.dart';
 
 class AuthService {
   static final AuthService instance = AuthService._init();
@@ -275,5 +276,7 @@ class AuthService {
         'Impossible de modifier le mot de passe. Veuillez réessayer.',
       );
     }
+
+    await SessionService.instance.revokeUserSessions(userId);
   }
 }

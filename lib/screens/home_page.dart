@@ -1,3 +1,5 @@
+import '../services/session_service.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/user.dart';
@@ -333,12 +335,31 @@ class _HomePageState extends State<HomePage> {
                 'Déconnexion',
                 style: TextStyle(color: Colors.redAccent),
               ),
-              onTap: () {
-                if (mobile) {
-                  Navigator.pop(context);
+              onTap: () async {
+                final navigator = Navigator.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+
+                try {
+                  await SessionService.instance.clearSession();
+                } catch (_) {
+                  if (!mounted) return;
+
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Impossible de supprimer la session'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
                 }
 
-                Navigator.pop(context);
+                if (!mounted || !navigator.mounted) return;
+
+                if (mobile) {
+                  navigator.pop();
+                }
+
+                navigator.pop();
               },
             ),
 

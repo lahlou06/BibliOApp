@@ -13,29 +13,17 @@ class AppTheme {
   static const LinearGradient backgroundGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF080F1E),
-      Color(0xFF1E293B),
-      Color(0xFF0F172A),
-    ],
+    colors: [Color(0xFF080F1E), Color(0xFF1E293B), Color(0xFF0F172A)],
   );
 
   static const LinearGradient woodGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [
-      woodLight,
-      Color(0xFF85572F),
-      woodDark,
-    ],
+    colors: [woodLight, Color(0xFF85572F), woodDark],
   );
 
   static const LinearGradient goldGradient = LinearGradient(
-    colors: [
-      Color(0xFFF5D98B),
-      Color(0xFFD4AF37),
-      Color(0xFF997526),
-    ],
+    colors: [Color(0xFFF5D98B), Color(0xFFD4AF37), Color(0xFF997526)],
   );
 
   static final ThemeData lightTheme = ThemeData(
@@ -64,9 +52,7 @@ class AppTheme {
         foregroundColor: primary,
         minimumSize: const Size(120, 52),
         elevation: 6,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
 
@@ -77,20 +63,13 @@ class AppTheme {
       labelStyle: const TextStyle(color: textColor),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFF334155),
-        ),
+        borderSide: const BorderSide(color: Color(0xFF334155)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: secondary,
-          width: 2,
-        ),
+        borderSide: const BorderSide(color: secondary, width: 2),
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     ),
 
     textTheme: const TextTheme(
@@ -99,10 +78,7 @@ class AppTheme {
         fontSize: 32,
         fontWeight: FontWeight.bold,
       ),
-      headlineMedium: TextStyle(
-        color: textColor,
-        fontWeight: FontWeight.bold,
-      ),
+      headlineMedium: TextStyle(color: textColor, fontWeight: FontWeight.bold),
       bodyLarge: TextStyle(color: textColor),
       bodyMedium: TextStyle(color: textColor),
     ),

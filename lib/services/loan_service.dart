@@ -59,18 +59,14 @@ class LoanService {
 
       await txn.update(
         'loans',
-        {
-          'status': 'returned',
-          'returned_at': DateTime.now().toIso8601String(),
-        },
+        {'status': 'returned', 'returned_at': DateTime.now().toIso8601String()},
         where: 'id = ?',
         whereArgs: [loanId],
       );
 
-      await txn.rawUpdate(
-        'UPDATE books SET stock = stock + 1 WHERE id = ?',
-        [bookId],
-      );
+      await txn.rawUpdate('UPDATE books SET stock = stock + 1 WHERE id = ?', [
+        bookId,
+      ]);
     });
   }
 

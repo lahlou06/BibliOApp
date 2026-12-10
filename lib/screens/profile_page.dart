@@ -1,3 +1,5 @@
+import '../services/session_service.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/user.dart';
@@ -228,6 +230,18 @@ class _ProfilePageState extends State<ProfilePage> {
     );
 
     if (!mounted || confirmed != true) return;
+
+    try {
+      await SessionService.instance.clearSession();
+    } catch (_) {
+      if (!mounted) return;
+
+      _showMessage('Impossible de supprimer la session', error: true);
+
+      return;
+    }
+
+    if (!mounted) return;
 
     Navigator.of(context).popUntil((route) => route.isFirst);
   }

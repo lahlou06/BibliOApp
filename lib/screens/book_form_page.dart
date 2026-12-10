@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/book.dart';
 import '../services/book_service.dart';
 import '../theme/app_theme.dart';
@@ -6,10 +7,7 @@ import '../theme/app_theme.dart';
 class BookFormPage extends StatefulWidget {
   final Book? book;
 
-  const BookFormPage({
-    super.key,
-    this.book,
-  });
+  const BookFormPage({super.key, this.book});
 
   @override
   State<BookFormPage> createState() => _BookFormPageState();
@@ -146,9 +144,7 @@ class _BookFormPageState extends State<BookFormPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Erreur lors de l’enregistrement : $error',
-          ),
+          content: Text('Erreur lors de l’enregistrement : $error'),
           backgroundColor: Colors.red,
         ),
       );
@@ -195,10 +191,7 @@ class _BookFormPageState extends State<BookFormPage> {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-      ),
+      decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
       validator: (value) {
         final number = int.tryParse(value?.trim() ?? '');
 
@@ -228,10 +221,7 @@ class _BookFormPageState extends State<BookFormPage> {
         prefixIcon: Icon(Icons.category_outlined),
       ),
       items: _categories.map((category) {
-        return DropdownMenuItem<String>(
-          value: category,
-          child: Text(category),
-        );
+        return DropdownMenuItem<String>(value: category, child: Text(category));
       }).toList(),
       onChanged: (value) {
         if (value != null) {
@@ -264,17 +254,12 @@ class _BookFormPageState extends State<BookFormPage> {
               color: Color(color),
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected
-                    ? AppTheme.secondary
-                    : Colors.white24,
+                color: selected ? AppTheme.secondary : Colors.white24,
                 width: selected ? 3 : 1,
               ),
             ),
             child: selected
-                ? const Icon(
-                    Icons.check,
-                    color: AppTheme.secondary,
-                  )
+                ? const Icon(Icons.check, color: AppTheme.secondary)
                 : null,
           ),
         );
@@ -290,9 +275,7 @@ class _BookFormPageState extends State<BookFormPage> {
       decoration: BoxDecoration(
         color: AppTheme.primary,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppTheme.secondary.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.25)),
       ),
       child: Column(
         children: [
@@ -327,11 +310,7 @@ class _BookFormPageState extends State<BookFormPage> {
               children: [
                 Container(
                   width: 13,
-                  color: Color.lerp(
-                    color,
-                    Colors.black,
-                    0.6,
-                  ),
+                  color: Color.lerp(color, Colors.black, 0.6),
                 ),
 
                 Expanded(
@@ -341,22 +320,13 @@ class _BookFormPageState extends State<BookFormPage> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          color,
-                          Color.lerp(
-                            color,
-                            Colors.black,
-                            0.45,
-                          )!,
-                        ],
+                        colors: [color, Color.lerp(color, Colors.black, 0.45)!],
                       ),
                     ),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppTheme.secondary,
-                        ),
+                        border: Border.all(color: AppTheme.secondary),
                       ),
                       child: Column(
                         children: [
@@ -368,9 +338,7 @@ class _BookFormPageState extends State<BookFormPage> {
                             size: 35,
                           ),
 
-                          const Divider(
-                            color: AppTheme.secondary,
-                          ),
+                          const Divider(color: AppTheme.secondary),
 
                           Expanded(
                             child: Center(
@@ -404,9 +372,7 @@ class _BookFormPageState extends State<BookFormPage> {
                             ),
                           ),
 
-                          const Divider(
-                            color: AppTheme.secondary,
-                          ),
+                          const Divider(color: AppTheme.secondary),
                         ],
                       ),
                     ),
@@ -434,9 +400,7 @@ class _BookFormPageState extends State<BookFormPage> {
           Text(
             _selectedCategory,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white54,
-            ),
+            style: const TextStyle(color: Colors.white54),
           ),
 
           const SizedBox(height: 10),
@@ -444,10 +408,7 @@ class _BookFormPageState extends State<BookFormPage> {
           const Text(
             'Personnalisez la couverture de votre livre',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white38,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.white38, fontSize: 12),
           ),
         ],
       ),
@@ -460,9 +421,7 @@ class _BookFormPageState extends State<BookFormPage> {
       decoration: BoxDecoration(
         color: AppTheme.primary,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppTheme.secondary.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.2)),
       ),
       child: Form(
         key: _formKey,
@@ -560,17 +519,15 @@ class _BookFormPageState extends State<BookFormPage> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save_outlined),
                 label: Text(
                   _isLoading
                       ? 'Enregistrement...'
                       : _isEditing
-                          ? 'Enregistrer les modifications'
-                          : 'Ajouter le livre',
+                      ? 'Enregistrer les modifications'
+                      : 'Ajouter le livre',
                 ),
               ),
             ),
@@ -596,17 +553,11 @@ class _BookFormPageState extends State<BookFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _isEditing
-              ? 'Modifier un livre'
-              : 'Ajouter un livre',
-        ),
+        title: Text(_isEditing ? 'Modifier un livre' : 'Ajouter un livre'),
       ),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 900;
@@ -615,25 +566,16 @@ class _BookFormPageState extends State<BookFormPage> {
               padding: EdgeInsets.all(wide ? 30 : 15),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 1200,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 1200),
                   child: wide
                       ? Row(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              flex: 3,
-                              child: _buildForm(),
-                            ),
+                            Expanded(flex: 3, child: _buildForm()),
 
                             const SizedBox(width: 25),
 
-                            Expanded(
-                              flex: 2,
-                              child: _buildPreview(),
-                            ),
+                            Expanded(flex: 2, child: _buildPreview()),
                           ],
                         )
                       : Column(

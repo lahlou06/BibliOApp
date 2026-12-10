@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/user.dart';
 import '../models/book.dart';
 import '../services/favorite_service.dart';
@@ -53,26 +54,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Future<void> _removeFavorite(Book book) async {
     try {
-      await FavoriteService.instance.removeFavorite(
-        widget.user.id!,
-        book.id!,
-      );
+      await FavoriteService.instance.removeFavorite(widget.user.id!, book.id!);
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${book.title} retiré des favoris'),
-        ),
+        SnackBar(content: Text('${book.title} retiré des favoris')),
       );
 
       await _loadFavorites();
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -99,10 +94,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 width: 120,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      Color(book.color),
-                      Colors.black87,
-                    ],
+                    colors: [Color(book.color), Colors.black87],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -111,10 +103,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     bottomRight: Radius.circular(10),
                   ),
                   border: const Border(
-                    left: BorderSide(
-                      color: Colors.black54,
-                      width: 9,
-                    ),
+                    left: BorderSide(color: Colors.black54, width: 9),
                   ),
                   boxShadow: const [
                     BoxShadow(
@@ -156,10 +145,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
               book.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 5),
             Text(
@@ -172,9 +158,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
             Text(
               book.isAvailable ? 'Disponible' : 'Indisponible',
               style: TextStyle(
-                color: book.isAvailable
-                    ? Colors.greenAccent
-                    : Colors.redAccent,
+                color: book.isAvailable ? Colors.greenAccent : Colors.redAccent,
               ),
             ),
             IconButton(
@@ -207,75 +191,71 @@ class _FavoritesPageState extends State<FavoritesPage> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Center(child: Text(_error!))
-                : Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Ma collection favorite',
-                          style: TextStyle(
-                            color: AppTheme.secondary,
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          '${_favorites.length} livre(s) dans votre collection',
-                          style: const TextStyle(fontSize: 17),
-                        ),
-                        const SizedBox(height: 25),
-                        Expanded(
-                          child: _favorites.isEmpty
-                              ? const Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.favorite_border,
-                                        size: 85,
-                                        color: AppTheme.secondary,
-                                      ),
-                                      SizedBox(height: 20),
-                                      Text(
-                                        'Aucun livre favori',
-                                        style: TextStyle(fontSize: 22),
-                                      ),
-                                      SizedBox(height: 10),
-                                      Text(
-                                        'Ajoutez vos livres préférés à votre collection',
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ],
+            ? Center(child: Text(_error!))
+            : Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Ma collection favorite',
+                      style: TextStyle(
+                        color: AppTheme.secondary,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${_favorites.length} livre(s) dans votre collection',
+                      style: const TextStyle(fontSize: 17),
+                    ),
+                    const SizedBox(height: 25),
+                    Expanded(
+                      child: _favorites.isEmpty
+                          ? const Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.favorite_border,
+                                    size: 85,
+                                    color: AppTheme.secondary,
                                   ),
-                                )
-                              : GridView.builder(
-                                  gridDelegate:
-                                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                                  SizedBox(height: 20),
+                                  Text(
+                                    'Aucun livre favori',
+                                    style: TextStyle(fontSize: 22),
+                                  ),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    'Ajoutez vos livres préférés à votre collection',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            )
+                          : GridView.builder(
+                              gridDelegate:
+                                  const SliverGridDelegateWithMaxCrossAxisExtent(
                                     maxCrossAxisExtent: 250,
                                     mainAxisExtent: 320,
                                     crossAxisSpacing: 20,
                                     mainAxisSpacing: 20,
                                   ),
-                                  itemCount: _favorites.length,
-                                  itemBuilder: (context, index) {
-                                    return _buildFavoriteCard(
-                                      _favorites[index],
-                                    );
-                                  },
-                                ),
-                        ),
-                      ],
+                              itemCount: _favorites.length,
+                              itemBuilder: (context, index) {
+                                return _buildFavoriteCard(_favorites[index]);
+                              },
+                            ),
                     ),
-                  ),
+                  ],
+                ),
+              ),
       ),
     );
   }

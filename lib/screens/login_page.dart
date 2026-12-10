@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
+import '../models/user.dart';
 import '../services/auth_service.dart';
+import '../services/session_service.dart';
 import 'register_page.dart';
 import 'home_page.dart';
 
@@ -19,11 +22,100 @@ class _LoginPageState extends State<LoginPage> {
 
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _isRestoring = true;
+  bool _rememberMe = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _restoreSession();
+      }
+    });
+  }
+
+  Future<void> _restoreSession() async {
+    try {
+      final email = await SessionService.instance.getRememberedEmail();
+
+      final user = await SessionService.instance.restoreSession();
+
+      if (!mounted) return;
+
+      if (email != null) {
+        _emailController.text = email;
+        _rememberMe = true;
+      }
+
+      if (user != null) {
+        _emailController.text = user.email;
+
+        setState(() => _isRestoring = false);
+
+        await _openHome(user);
+      }
+    } catch (_) {
+      if (!mounted) return;
+
+      _showMessage('Connexion automatique indisponible', error: true);
+    } finally {
+      if (mounted) {
+        setState(() => _isRestoring = false);
+      }
+    }
+  }
+
+  void _showMessage(String message, {bool error = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? Colors.red.shade800 : Colors.green.shade800,
+      ),
+    );
+  }
+
+  Future<void> _openHome(User user) async {
+    _passwordController.clear();
+
+    setState(() {
+      _obscurePassword = true;
+      _isLoading = false;
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => HomePage(user: user)),
+    );
+
+    if (!mounted) return;
+
+    try {
+      await SessionService.instance.clearSession();
+
+      final email = await SessionService.instance.getRememberedEmail();
+
+      if (!mounted) return;
+
+      setState(() {
+        _emailController.text = email ?? '';
+        _rememberMe = email != null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      _showMessage('Impossible de supprimer la session mémorisée', error: true);
+    }
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+
     super.dispose();
   }
 
@@ -32,9 +124,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
       final user = await AuthService.instance.login(
@@ -45,45 +135,27 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
 
       if (user == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Courriel ou mot de passe incorrect'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showMessage('Courriel ou mot de passe incorrect', error: true);
+
         return;
       }
 
-      _passwordController.clear();
+      if (_rememberMe) {
+        await SessionService.instance.saveSession(user);
+      } else {
+        await SessionService.instance.forgetAccount();
+      }
 
-      setState(() {
-        _obscurePassword = true;
-        _isLoading = false;
-      });
-
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomePage(user: user),
-        ),
-      );
-
-    } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Impossible de se connecter'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      await _openHome(user);
+    } catch (_) {
+      if (!mounted) return;
+
+      _showMessage('Impossible de se connecter', error: true);
     } finally {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     }
   }
@@ -91,21 +163,60 @@ class _LoginPageState extends State<LoginPage> {
   void _openRegisterPage() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const RegisterPage(),
+      MaterialPageRoute(builder: (context) => const RegisterPage()),
+    );
+  }
+
+  Widget _buildLoadingScreen() {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
+        child: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.auto_stories_rounded,
+                size: 80,
+                color: AppTheme.secondary,
+              ),
+              SizedBox(height: 25),
+              Text(
+                'BibliOApp',
+                style: TextStyle(
+                  fontSize: 35,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.secondary,
+                  letterSpacing: 3,
+                ),
+              ),
+              SizedBox(height: 30),
+              CircularProgressIndicator(color: AppTheme.secondary),
+              SizedBox(height: 20),
+              Text(
+                'Vérification de votre session...',
+                style: TextStyle(color: Colors.white70),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isRestoring) {
+      return _buildLoadingScreen();
+    }
+
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -174,10 +285,7 @@ class _LoginPageState extends State<LoginPage> {
                     const Text(
                       'Bienvenue dans votre bibliothèque',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 15),
                     ),
 
                     const SizedBox(height: 35),
@@ -239,7 +347,32 @@ class _LoginPageState extends State<LoginPage> {
                       },
                     ),
 
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 12),
+
+                    CheckboxListTile(
+                      value: _rememberMe,
+                      onChanged: _isLoading
+                          ? null
+                          : (value) {
+                              setState(() {
+                                _rememberMe = value ?? false;
+                              });
+                            },
+                      activeColor: AppTheme.secondary,
+                      checkColor: AppTheme.primary,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Se souvenir de moi',
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      subtitle: const Text(
+                        'Rester connecté sur cet appareil',
+                        style: TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
 
                     SizedBox(
                       width: double.infinity,
@@ -252,7 +385,7 @@ class _LoginPageState extends State<LoginPage> {
                                 height: 25,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 3,
-                                  color: AppTheme.secondary,
+                                  color: AppTheme.primary,
                                 ),
                               )
                             : const Text(
@@ -281,6 +414,24 @@ class _LoginPageState extends State<LoginPage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.verified_user_outlined,
+                          size: 16,
+                          color: Colors.greenAccent,
+                        ),
+                        SizedBox(width: 7),
+                        Text(
+                          'Connexion sécurisée',
+                          style: TextStyle(color: Colors.white38, fontSize: 11),
+                        ),
+                      ],
                     ),
                   ],
                 ),

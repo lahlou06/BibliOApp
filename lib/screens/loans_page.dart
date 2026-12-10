@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/user.dart';
 import '../services/loan_service.dart';
 import '../theme/app_theme.dart';
@@ -65,9 +66,8 @@ class _LoansPageState extends State<LoansPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -82,22 +82,20 @@ class _LoansPageState extends State<LoansPage> {
   Widget _buildLoanCard(Map<String, dynamic> loan) {
     final active = loan['status'] == 'active';
 
-    final overdue = active &&
-        DateTime.parse(loan['due_date'] as String)
-            .isBefore(DateTime.now());
+    final overdue =
+        active &&
+        DateTime.parse(loan['due_date'] as String).isBefore(DateTime.now());
 
     final statusColor = overdue
         ? Colors.redAccent
         : active
-            ? AppTheme.secondary
-            : Colors.green;
+        ? AppTheme.secondary
+        : Colors.green;
 
     return Card(
       color: AppTheme.surface,
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Row(
@@ -116,11 +114,7 @@ class _LoansPageState extends State<LoansPage> {
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.menu_book,
-                color: Colors.white,
-                size: 30,
-              ),
+              child: const Icon(Icons.menu_book, color: Colors.white, size: 30),
             ),
             const SizedBox(width: 20),
             Expanded(
@@ -150,8 +144,8 @@ class _LoansPageState extends State<LoansPage> {
                     overdue
                         ? 'En retard'
                         : active
-                            ? 'En cours'
-                            : 'Retourné',
+                        ? 'En cours'
+                        : 'Retourné',
                     style: TextStyle(
                       color: statusColor,
                       fontWeight: FontWeight.bold,
@@ -184,70 +178,65 @@ class _LoansPageState extends State<LoansPage> {
       appBar: AppBar(
         title: const Text('Mes emprunts'),
         actions: [
-          IconButton(
-            onPressed: _loadLoans,
-            icon: const Icon(Icons.refresh),
-          ),
+          IconButton(onPressed: _loadLoans, icon: const Icon(Icons.refresh)),
         ],
       ),
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Center(child: Text(_error!))
-                : Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Ma bibliothèque personnelle',
-                          style: TextStyle(
-                            fontSize: 28,
-                            color: AppTheme.secondary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          '$activeCount emprunt(s) en cours',
-                          style: const TextStyle(fontSize: 17),
-                        ),
-                        const SizedBox(height: 25),
-                        Expanded(
-                          child: _loans.isEmpty
-                              ? const Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.library_books_outlined,
-                                        size: 80,
-                                        color: AppTheme.secondary,
-                                      ),
-                                      SizedBox(height: 20),
-                                      Text(
-                                        'Aucun emprunt pour le moment',
-                                        style: TextStyle(fontSize: 20),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : ListView.builder(
-                                  itemCount: _loans.length,
-                                  itemBuilder: (context, index) {
-                                    return _buildLoanCard(_loans[index]);
-                                  },
-                                ),
-                        ),
-                      ],
+            ? Center(child: Text(_error!))
+            : Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Ma bibliothèque personnelle',
+                      style: TextStyle(
+                        fontSize: 28,
+                        color: AppTheme.secondary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '$activeCount emprunt(s) en cours',
+                      style: const TextStyle(fontSize: 17),
+                    ),
+                    const SizedBox(height: 25),
+                    Expanded(
+                      child: _loans.isEmpty
+                          ? const Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.library_books_outlined,
+                                    size: 80,
+                                    color: AppTheme.secondary,
+                                  ),
+                                  SizedBox(height: 20),
+                                  Text(
+                                    'Aucun emprunt pour le moment',
+                                    style: TextStyle(fontSize: 20),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
+                              itemCount: _loans.length,
+                              itemBuilder: (context, index) {
+                                return _buildLoanCard(_loans[index]);
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }
