@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:cryptography/cryptography.dart';
+
 import '../database/database_helper.dart';
 import '../models/user.dart';
 
@@ -18,18 +20,12 @@ class AuthService {
   String _generateSalt() {
     final random = Random.secure();
 
-    final bytes = List<int>.generate(
-      32,
-      (_) => random.nextInt(256),
-    );
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
 
     return base64Encode(bytes);
   }
 
-  Future<String> _hashPassword(
-    String password,
-    String salt,
-  ) async {
+  Future<String> _hashPassword(String password, String salt) async {
     final secretKey = await _algorithm.deriveKey(
       secretKey: SecretKey(utf8.encode(password)),
       nonce: base64Decode(salt),
@@ -79,17 +75,14 @@ class AuthService {
     final passwordHash = await _hashPassword(password, salt);
     final createdAt = DateTime.now().toIso8601String();
 
-    final id = await db.insert(
-      'users',
-      {
-        'name': name.trim(),
-        'email': normalizedEmail,
-        'password_hash': passwordHash,
-        'salt': salt,
-        'role': 'user',
-        'created_at': createdAt,
-      },
-    );
+    final id = await db.insert('users', {
+      'name': name.trim(),
+      'email': normalizedEmail,
+      'password_hash': passwordHash,
+      'salt': salt,
+      'role': 'user',
+      'created_at': createdAt,
+    });
 
     return User(
       id: id,
@@ -100,10 +93,7 @@ class AuthService {
     );
   }
 
-  Future<User?> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<User?> login({required String email, required String password}) async {
     final db = await DatabaseHelper.instance.database;
 
     final result = await db.query(
@@ -163,5 +153,127 @@ class AuthService {
     }
 
     return User.fromMap(result.first);
+  }
+
+  // Modification des informations personnelles
+
+  Future<User> updateProfile({
+    required int userId,
+    required String name,
+    required String email,
+  }) async {
+    final normalizedName = name.trim();
+    final normalizedEmail = email.trim().toLowerCase();
+
+    if (normalizedName.isEmpty || normalizedEmail.isEmpty) {
+      throw Exception('Veuillez remplir tous les champs');
+    }
+
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+    if (!emailPattern.hasMatch(normalizedEmail)) {
+      throw Exception('Adresse courriel invalide');
+    }
+
+    final db = await DatabaseHelper.instance.database;
+
+    return db.transaction((txn) async {
+      final existing = await txn.query(
+        'users',
+        columns: ['id'],
+        where: 'email = ? AND id != ?',
+        whereArgs: [normalizedEmail, userId],
+        limit: 1,
+      );
+
+      if (existing.isNotEmpty) {
+        throw Exception('Cette adresse courriel est déjà utilisée');
+      }
+
+      final updated = await txn.update(
+        'users',
+        {'name': normalizedName, 'email': normalizedEmail},
+        where: 'id = ?',
+        whereArgs: [userId],
+      );
+
+      if (updated == 0) {
+        throw Exception('Utilisateur introuvable');
+      }
+
+      final result = await txn.query(
+        'users',
+        where: 'id = ?',
+        whereArgs: [userId],
+        limit: 1,
+      );
+
+      return User.fromMap(result.first);
+    });
+  }
+
+  // Modification sécurisée du mot de passe
+
+  Future<void> changePassword({
+    required int userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (currentPassword.isEmpty || newPassword.isEmpty) {
+      throw Exception('Veuillez remplir tous les champs');
+    }
+
+    if (newPassword.length < 6) {
+      throw Exception(
+        'Le nouveau mot de passe doit contenir au moins 6 caractères',
+      );
+    }
+
+    if (currentPassword == newPassword) {
+      throw Exception(
+        'Le nouveau mot de passe doit être différent de l’ancien',
+      );
+    }
+
+    final db = await DatabaseHelper.instance.database;
+
+    final result = await db.query(
+      'users',
+      where: 'id = ?',
+      whereArgs: [userId],
+      limit: 1,
+    );
+
+    if (result.isEmpty) {
+      throw Exception('Utilisateur introuvable');
+    }
+
+    final userData = result.first;
+
+    final oldSalt = userData['salt'] as String;
+    final savedHash = userData['password_hash'] as String;
+
+    final currentHash = await _hashPassword(currentPassword, oldSalt);
+
+    if (!_compareHashes(currentHash, savedHash)) {
+      throw Exception('Le mot de passe actuel est incorrect');
+    }
+
+    final newSalt = _generateSalt();
+
+    final newHash = await _hashPassword(newPassword, newSalt);
+
+    final updated = await db.update(
+      'users',
+      {'password_hash': newHash, 'salt': newSalt},
+      where: 'id = ? AND password_hash = ? AND salt = ?',
+      whereArgs: [userId, savedHash, oldSalt],
+    );
+
+    if (updated == 0) {
+      throw Exception(
+        'Impossible de modifier le mot de passe. Veuillez réessayer.',
+      );
+    }
   }
 }

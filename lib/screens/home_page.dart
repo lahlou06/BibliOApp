@@ -6,6 +6,8 @@ import '../services/book_service.dart';
 import '../theme/app_theme.dart';
 import 'catalogue_page.dart';
 import 'libraries_page.dart';
+import 'profile_page.dart';
+import '../services/auth_service.dart';
 import 'book_details_page.dart';
 import 'loans_page.dart';
 import 'favorites_page.dart';
@@ -20,6 +22,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  User? _updatedUser;
+
+  User get _currentUser => _updatedUser ?? widget.user;
   final _searchController = TextEditingController();
 
   List<Book> _books = [];
@@ -146,6 +151,28 @@ class _HomePageState extends State<HomePage> {
         if (!mounted) return;
 
         await _loadBooks();
+        break;
+
+      case 5:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ProfilePage(user: _currentUser),
+          ),
+        );
+
+        if (!mounted) return;
+
+        final updated = await AuthService.instance.getUserById(
+          _currentUser.id!,
+        );
+
+        if (!mounted) return;
+
+        if (updated != null) {
+          setState(() => _updatedUser = updated);
+        }
+
         break;
 
       default:
@@ -295,7 +322,7 @@ class _HomePageState extends State<HomePage> {
                 backgroundColor: AppTheme.secondary,
                 child: Icon(Icons.person, color: AppTheme.primary),
               ),
-              title: Text(widget.user.name, overflow: TextOverflow.ellipsis),
+              title: Text(_currentUser.name, overflow: TextOverflow.ellipsis),
               subtitle: const Text('Membre BibliOApp'),
             ),
 
@@ -394,7 +421,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 10),
 
           Text(
-            'Bienvenue, ${widget.user.name}',
+            'Bienvenue, ${_currentUser.name}',
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
 
