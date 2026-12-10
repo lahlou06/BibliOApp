@@ -5,6 +5,7 @@ import '../models/book.dart';
 import '../services/book_service.dart';
 import '../theme/app_theme.dart';
 import 'catalogue_page.dart';
+import 'libraries_page.dart';
 import 'book_details_page.dart';
 import 'loans_page.dart';
 import 'favorites_page.dart';
@@ -114,6 +115,13 @@ class _HomePageState extends State<HomePage> {
         if (!mounted) return;
 
         await _loadBooks();
+        break;
+
+      case 2:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const LibrariesPage()),
+        );
         break;
 
       case 3:
