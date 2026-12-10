@@ -6,6 +6,8 @@ import '../services/book_service.dart';
 import '../theme/app_theme.dart';
 import 'catalogue_page.dart';
 import 'book_details_page.dart';
+import 'loans_page.dart';
+import 'favorites_page.dart';
 
 class HomePage extends StatefulWidget {
   final User user;
@@ -104,7 +106,33 @@ class _HomePageState extends State<HomePage> {
       case 1:
         await Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const CataloguePage()),
+          MaterialPageRoute(
+            builder: (context) => CataloguePage(user: widget.user),
+          ),
+        );
+
+        if (!mounted) return;
+
+        await _loadBooks();
+        break;
+
+      case 3:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => LoansPage(user: widget.user)),
+        );
+
+        if (!mounted) return;
+
+        await _loadBooks();
+        break;
+
+      case 4:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => FavoritesPage(user: widget.user),
+          ),
         );
 
         if (!mounted) return;
@@ -572,6 +600,8 @@ class _HomePageState extends State<HomePage> {
                             key: ValueKey(book.id),
                             book: book,
                             icon: _categoryIcon(book.category),
+                            user: widget.user,
+                            onRefresh: _loadBooks,
                           ),
                         );
                       }).toList(),
@@ -791,7 +821,16 @@ class _Book3D extends StatefulWidget {
   final Book book;
   final IconData icon;
 
-  const _Book3D({super.key, required this.book, required this.icon});
+  final User user;
+  final Future<void> Function() onRefresh;
+
+  const _Book3D({
+    super.key,
+    required this.book,
+    required this.icon,
+    required this.user,
+    required this.onRefresh,
+  });
 
   @override
   State<_Book3D> createState() => _Book3DState();
@@ -800,13 +839,18 @@ class _Book3D extends StatefulWidget {
 class _Book3DState extends State<_Book3D> {
   bool _hovered = false;
 
-  void _showBook() {
-    Navigator.push(
+  Future<void> _showBook() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => BookDetailsPage(book: widget.book),
+        builder: (context) =>
+            BookDetailsPage(book: widget.book, user: widget.user),
       ),
     );
+
+    if (!mounted) return;
+
+    await widget.onRefresh();
   }
 
   @override

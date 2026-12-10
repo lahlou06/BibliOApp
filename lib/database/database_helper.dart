@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
 import 'book_seed.dart';
 
 class DatabaseHelper {
@@ -32,7 +34,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -56,6 +58,8 @@ class DatabaseHelper {
 
     await _createBooksTable(db);
     await _insertInitialBooks(db);
+    await _createLoansTable(db);
+    await _createFavoritesTable(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -67,6 +71,48 @@ class DatabaseHelper {
       await _createBooksTable(db);
       await _insertInitialBooks(db);
     }
+
+    if (oldVersion < 3) {
+      await _createLoansTable(db);
+      await _createFavoritesTable(db);
+    }
+  }
+
+  Future<void> _createLoansTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS loans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        book_id INTEGER NOT NULL,
+        borrowed_at TEXT NOT NULL,
+        due_date TEXT NOT NULL,
+        returned_at TEXT,
+        status TEXT NOT NULL DEFAULT 'active'
+          CHECK (status IN ('active', 'returned')),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+        FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE RESTRICT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_loans_active
+      ON loans(user_id, book_id)
+      WHERE status = 'active'
+    ''');
+  }
+
+  Future<void> _createFavoritesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS favorites (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        book_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE (user_id, book_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
+      )
+    ''');
   }
 
   Future<void> _createBooksTable(Database db) async {

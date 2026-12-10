@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import '../models/book.dart';
+import '../models/user.dart';
+import '../services/book_service.dart';
+import '../services/loan_service.dart';
+import '../services/favorite_service.dart';
 import '../theme/app_theme.dart';
 
 class BookDetailsPage extends StatefulWidget {
   final Book book;
+  final User? user;
 
   const BookDetailsPage({
     super.key,
     required this.book,
+    this.user,
   });
 
   @override
@@ -18,7 +24,116 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
   bool _isOpen = false;
   bool _isHovered = false;
 
-  Book get book => widget.book;
+  late Book _book;
+  bool _isFavorite = false;
+  bool _hasLoan = false;
+  bool _isBusy = true;
+
+  Book get book => _book;
+
+  @override
+  void initState() {
+    super.initState();
+    _book = widget.book;
+    _loadState();
+  }
+
+  Future<void> _loadState() async {
+    try {
+      final userId = widget.user?.id;
+      final bookId = book.id!;
+
+      final updatedBook =
+          await BookService.instance.getBookById(bookId);
+
+      final favorite = userId != null &&
+          await FavoriteService.instance.isFavorite(userId, bookId);
+
+      final loan = userId != null &&
+          await LoanService.instance.hasActiveLoan(userId, bookId);
+
+      if (!mounted) return;
+
+      setState(() {
+        _book = updatedBook ?? _book;
+        _isFavorite = favorite;
+        _hasLoan = loan;
+        _isBusy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isBusy = false);
+      _showMessage(e.toString());
+    }
+  }
+
+  Future<void> _borrowBook() async {
+    final userId = widget.user?.id;
+
+    if (userId == null) {
+      _showMessage('Veuillez vous connecter');
+      return;
+    }
+
+    if (_isBusy) return;
+
+    setState(() => _isBusy = true);
+
+    try {
+      await LoanService.instance.borrowBook(userId, book.id!);
+
+      if (!mounted) return;
+
+      _showMessage('Livre emprunté avec succès pour 14 jours');
+
+      await _loadState();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isBusy = false);
+      _showMessage(e.toString());
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    final userId = widget.user?.id;
+
+    if (userId == null) {
+      _showMessage('Veuillez vous connecter');
+      return;
+    }
+
+    if (_isBusy) return;
+
+    setState(() => _isBusy = true);
+
+    try {
+      if (_isFavorite) {
+        await FavoriteService.instance.removeFavorite(
+          userId,
+          book.id!,
+        );
+      } else {
+        await FavoriteService.instance.addFavorite(
+          userId,
+          book.id!,
+        );
+      }
+
+      if (!mounted) return;
+
+      _showMessage(
+        _isFavorite
+            ? 'Livre retiré des favoris'
+            : 'Livre ajouté aux favoris',
+      );
+
+      await _loadState();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isBusy = false);
+      _showMessage(e.toString());
+    }
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -465,10 +580,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
           width: double.infinity,
           height: 58,
           child: ElevatedButton.icon(
-            onPressed: book.isAvailable
-                ? () => _showMessage(
-                      'Le service des emprunts sera bientôt disponible.',
-                    )
+            onPressed: !_isBusy && !_hasLoan && book.isAvailable
+                ? _borrowBook
                 : null,
             icon: const Icon(Icons.bookmark_add_outlined),
             label: const Text(
@@ -494,13 +607,16 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            onPressed: () {
-              _showMessage(
-                'Le service des favoris sera bientôt disponible.',
-              );
-            },
-            icon: const Icon(Icons.favorite_border),
-            label: const Text('Ajouter aux favoris'),
+            onPressed: _isBusy ? null : _toggleFavorite,
+            icon: Icon(
+              _isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: _isFavorite ? Colors.redAccent : AppTheme.secondary,
+            ),
+            label: Text(
+              _isFavorite
+                  ? 'Retirer des favoris'
+                  : 'Ajouter aux favoris',
+            ),
           ),
         ),
       ],

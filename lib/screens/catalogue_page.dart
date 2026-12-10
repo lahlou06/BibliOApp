@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../models/book.dart';
+import '../models/user.dart';
 import '../services/book_service.dart';
 import '../theme/app_theme.dart';
 import 'book_form_page.dart';
 import 'book_details_page.dart';
 
 class CataloguePage extends StatefulWidget {
-  const CataloguePage({super.key});
+  final User user;
+
+  const CataloguePage({super.key, required this.user});
 
   @override
   State<CataloguePage> createState() => _CataloguePageState();
@@ -154,9 +157,7 @@ class _CataloguePageState extends State<CataloguePage> {
       if (!mounted) return;
 
       _showMessage(
-        book == null
-            ? 'Livre ajouté avec succès'
-            : 'Livre modifié avec succès',
+        book == null ? 'Livre ajouté avec succès' : 'Livre modifié avec succès',
       );
     }
   }
@@ -219,11 +220,17 @@ class _CataloguePageState extends State<CataloguePage> {
     }
   }
 
-  void _showBookDetails(Book book) {
-    Navigator.push(
+  Future<void> _showBookDetails(Book book) async {
+    await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => BookDetailsPage(book: book)),
+      MaterialPageRoute(
+        builder: (context) => BookDetailsPage(book: book, user: widget.user),
+      ),
     );
+
+    if (!mounted) return;
+
+    await _loadBooks();
   }
 
   Widget _buildStat(IconData icon, String value, String label) {
