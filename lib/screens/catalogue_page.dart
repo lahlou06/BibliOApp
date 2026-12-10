@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../models/book.dart';
 import '../services/book_service.dart';
 import '../theme/app_theme.dart';
 import 'book_form_page.dart';
+import 'book_details_page.dart';
 
 class CataloguePage extends StatefulWidget {
   const CataloguePage({super.key});
@@ -76,8 +78,7 @@ class _CataloguePageState extends State<CataloguePage> {
   }
 
   List<String> get _categories {
-    final categories =
-        _books.map((book) => book.category).toSet().toList();
+    final categories = _books.map((book) => book.category).toSet().toList();
 
     categories.sort();
 
@@ -91,8 +92,7 @@ class _CataloguePageState extends State<CataloguePage> {
           book.author.toLowerCase().contains(_search);
 
       final matchesCategory =
-          _selectedCategory == 'Toutes' ||
-          book.category == _selectedCategory;
+          _selectedCategory == 'Toutes' || book.category == _selectedCategory;
 
       return matchesSearch && matchesCategory;
     }).toList();
@@ -100,58 +100,42 @@ class _CataloguePageState extends State<CataloguePage> {
     switch (_selectedSort) {
       case 'Titre Z-A':
         books.sort(
-          (a, b) => b.title.toLowerCase().compareTo(
-                a.title.toLowerCase(),
-              ),
+          (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
         );
         break;
 
       case 'Auteur':
         books.sort(
-          (a, b) => a.author.toLowerCase().compareTo(
-                b.author.toLowerCase(),
-              ),
+          (a, b) => a.author.toLowerCase().compareTo(b.author.toLowerCase()),
         );
         break;
 
       case 'Plus récents':
-        books.sort(
-          (a, b) => b.publicationYear.compareTo(a.publicationYear),
-        );
+        books.sort((a, b) => b.publicationYear.compareTo(a.publicationYear));
         break;
 
       case 'Plus anciens':
-        books.sort(
-          (a, b) => a.publicationYear.compareTo(b.publicationYear),
-        );
+        books.sort((a, b) => a.publicationYear.compareTo(b.publicationYear));
         break;
 
       case 'Stock disponible':
-        books.sort(
-          (a, b) => b.stock.compareTo(a.stock),
-        );
+        books.sort((a, b) => b.stock.compareTo(a.stock));
         break;
 
       default:
         books.sort(
-          (a, b) => a.title.toLowerCase().compareTo(
-                b.title.toLowerCase(),
-              ),
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
         );
     }
 
     return books;
   }
 
-  void _showMessage(
-    String message, {
-    bool error = false,
-  }) {
+  void _showMessage(String message, {bool error = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            error ? Colors.red.shade800 : Colors.green.shade800,
+        backgroundColor: error ? Colors.red.shade800 : Colors.green.shade800,
       ),
     );
   }
@@ -159,9 +143,7 @@ class _CataloguePageState extends State<CataloguePage> {
   Future<void> _openBookForm({Book? book}) async {
     final result = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (context) => BookFormPage(book: book),
-      ),
+      MaterialPageRoute(builder: (context) => BookFormPage(book: book)),
     );
 
     if (!mounted) return;
@@ -233,98 +215,29 @@ class _CataloguePageState extends State<CataloguePage> {
     } catch (error) {
       if (!mounted) return;
 
-      _showMessage(
-        'Impossible de supprimer le livre',
-        error: true,
-      );
+      _showMessage('Impossible de supprimer le livre', error: true);
     }
   }
 
   void _showBookDetails(Book book) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(
-            book.title,
-            style: const TextStyle(
-              color: AppTheme.secondary,
-            ),
-          ),
-          content: SizedBox(
-            width: 450,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Center(
-                    child: _buildCover(
-                      book,
-                      width: 130,
-                      height: 190,
-                    ),
-                  ),
-                  const SizedBox(height: 25),
-                  Text('Auteur : ${book.author}'),
-                  const SizedBox(height: 10),
-                  Text('Catégorie : ${book.category}'),
-                  const SizedBox(height: 10),
-                  Text('Publication : ${book.publicationYear}'),
-                  const SizedBox(height: 10),
-                  Text('Nombre de pages : ${book.pages}'),
-                  const SizedBox(height: 10),
-                  Text('Stock : ${book.stock}'),
-                  const Divider(height: 30),
-                  const Text(
-                    'Description',
-                    style: TextStyle(
-                      color: AppTheme.secondary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    book.description,
-                    style: const TextStyle(height: 1.6),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Fermer'),
-            ),
-          ],
-        );
-      },
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => BookDetailsPage(book: book)),
     );
   }
 
-  Widget _buildStat(
-    IconData icon,
-    String value,
-    String label,
-  ) {
+  Widget _buildStat(IconData icon, String value, String label) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppTheme.primary,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppTheme.secondary.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            color: AppTheme.secondary,
-            size: 30,
-          ),
+          Icon(icon, color: AppTheme.secondary, size: 30),
           const SizedBox(width: 15),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,10 +251,7 @@ class _CataloguePageState extends State<CataloguePage> {
               ),
               Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
           ),
@@ -351,28 +261,19 @@ class _CataloguePageState extends State<CataloguePage> {
   }
 
   Widget _buildHeader() {
-    final totalStock = _books.fold<int>(
-      0,
-      (total, book) => total + book.stock,
-    );
+    final totalStock = _books.fold<int>(0, (total, book) => total + book.stock);
 
-    final available =
-        _books.where((book) => book.isAvailable).length;
+    final available = _books.where((book) => book.isAvailable).length;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(25),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF1E293B),
-            Color(0xFF101827),
-          ],
+          colors: [Color(0xFF1E293B), Color(0xFF101827)],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppTheme.secondary.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,28 +289,19 @@ class _CataloguePageState extends State<CataloguePage> {
           const SizedBox(height: 12),
           const Text(
             'Catalogue des livres',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
           const Text(
             'Explorez et gérez votre collection de livres.',
-            style: TextStyle(
-              color: Colors.white54,
-            ),
+            style: TextStyle(color: Colors.white54),
           ),
           const SizedBox(height: 25),
           Wrap(
             spacing: 15,
             runSpacing: 15,
             children: [
-              _buildStat(
-                Icons.auto_stories,
-                '${_books.length}',
-                'Titres',
-              ),
+              _buildStat(Icons.auto_stories, '${_books.length}', 'Titres'),
               _buildStat(
                 Icons.inventory_2_outlined,
                 '$totalStock',
@@ -481,10 +373,7 @@ class _CataloguePageState extends State<CataloguePage> {
               items: _categories.map((category) {
                 return DropdownMenuItem(
                   value: category,
-                  child: Text(
-                    category,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(category, overflow: TextOverflow.ellipsis),
                 );
               }).toList(),
               onChanged: (value) {
@@ -504,10 +393,7 @@ class _CataloguePageState extends State<CataloguePage> {
                 prefixIcon: Icon(Icons.sort),
               ),
               items: _sortOptions.map((option) {
-                return DropdownMenuItem(
-                  value: option,
-                  child: Text(option),
-                );
+                return DropdownMenuItem(value: option, child: Text(option));
               }).toList(),
               onChanged: (value) {
                 if (value != null) {
@@ -539,11 +425,7 @@ class _CataloguePageState extends State<CataloguePage> {
     );
   }
 
-  Widget _buildCover(
-    Book book, {
-    double width = 90,
-    double height = 130,
-  }) {
+  Widget _buildCover(Book book, {double width = 90, double height = 130}) {
     final color = Color(book.color);
 
     return Container(
@@ -560,10 +442,7 @@ class _CataloguePageState extends State<CataloguePage> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 8,
-            color: Color.lerp(color, Colors.black, 0.6),
-          ),
+          Container(width: 8, color: Color.lerp(color, Colors.black, 0.6)),
           Expanded(
             child: Container(
               padding: const EdgeInsets.all(5),
@@ -571,10 +450,7 @@ class _CataloguePageState extends State<CataloguePage> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    color,
-                    Color.lerp(color, Colors.black, 0.45)!,
-                  ],
+                  colors: [color, Color.lerp(color, Colors.black, 0.45)!],
                 ),
               ),
               child: Container(
@@ -592,9 +468,7 @@ class _CataloguePageState extends State<CataloguePage> {
                       color: AppTheme.secondary,
                       size: 20,
                     ),
-                    const Divider(
-                      color: AppTheme.secondary,
-                    ),
+                    const Divider(color: AppTheme.secondary),
                     Expanded(
                       child: Center(
                         child: Text(
@@ -645,22 +519,17 @@ class _CataloguePageState extends State<CataloguePage> {
     final color = book.stock == 0
         ? Colors.redAccent
         : book.stock <= 2
-            ? Colors.orangeAccent
-            : Colors.greenAccent;
+        ? Colors.orangeAccent
+        : Colors.greenAccent;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        book.stock == 0
-            ? 'Indisponible'
-            : '${book.stock} en stock',
+        book.stock == 0 ? 'Indisponible' : '${book.stock} en stock',
         style: TextStyle(
           color: color,
           fontSize: 11,
@@ -676,9 +545,7 @@ class _CataloguePageState extends State<CataloguePage> {
       decoration: BoxDecoration(
         color: AppTheme.primary,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppTheme.secondary.withValues(alpha: 0.18),
-        ),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.18)),
         boxShadow: const [
           BoxShadow(
             color: Colors.black26,
@@ -771,10 +638,7 @@ class _CataloguePageState extends State<CataloguePage> {
               IconButton(
                 tooltip: 'Supprimer',
                 onPressed: () => _deleteBook(book),
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: Colors.redAccent,
-                ),
+                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
               ),
             ],
           ),
@@ -786,9 +650,7 @@ class _CataloguePageState extends State<CataloguePage> {
   Widget _buildContent() {
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppTheme.secondary,
-        ),
+        child: CircularProgressIndicator(color: AppTheme.secondary),
       );
     }
 
@@ -797,11 +659,7 @@ class _CataloguePageState extends State<CataloguePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              color: Colors.redAccent,
-              size: 45,
-            ),
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 45),
             const SizedBox(height: 15),
             Text(_error!),
             const SizedBox(height: 20),
@@ -821,15 +679,13 @@ class _CataloguePageState extends State<CataloguePage> {
         final columns = constraints.maxWidth >= 1500
             ? 4
             : constraints.maxWidth >= 1100
-                ? 3
-                : constraints.maxWidth >= 700
-                    ? 2
-                    : 1;
+            ? 3
+            : constraints.maxWidth >= 700
+            ? 2
+            : 1;
 
         return SingleChildScrollView(
-          padding: EdgeInsets.all(
-            constraints.maxWidth < 600 ? 12 : 25,
-          ),
+          padding: EdgeInsets.all(constraints.maxWidth < 600 ? 12 : 25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -852,10 +708,7 @@ class _CataloguePageState extends State<CataloguePage> {
                   IconButton(
                     tooltip: 'Actualiser',
                     onPressed: _loadBooks,
-                    icon: const Icon(
-                      Icons.refresh,
-                      color: AppTheme.secondary,
-                    ),
+                    icon: const Icon(Icons.refresh, color: AppTheme.secondary),
                   ),
                 ],
               ),
@@ -866,11 +719,7 @@ class _CataloguePageState extends State<CataloguePage> {
                     padding: EdgeInsets.all(40),
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.search_off,
-                          size: 55,
-                          color: Colors.white38,
-                        ),
+                        Icon(Icons.search_off, size: 55, color: Colors.white38),
                         SizedBox(height: 15),
                         Text('Aucun livre trouvé'),
                       ],
@@ -882,8 +731,7 @@ class _CataloguePageState extends State<CataloguePage> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: books.length,
-                  gridDelegate:
-                      SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
@@ -903,14 +751,10 @@ class _CataloguePageState extends State<CataloguePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Catalogue'),
-      ),
+      appBar: AppBar(title: const Text('Catalogue')),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppTheme.backgroundGradient),
         child: _buildContent(),
       ),
     );
